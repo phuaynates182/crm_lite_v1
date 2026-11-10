@@ -1,0 +1,16 @@
+# Archivos generados por Docker / no subir al repositorio
+php-crm/public/uploads/
+vendor/
+node_modules/
+.env
+*.log
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

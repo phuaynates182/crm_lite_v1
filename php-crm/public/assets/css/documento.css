@@ -1,0 +1,396 @@
+/* ============================================================
+   CRM Lite - Formato de documento A4 (Cotización / Orden de Compra)
+   Portado desde COTIZADOR_FORMATO.html y orden_de_compra.html
+   ============================================================ */
+
+body.doc-page { background: #f1f5f9; }
+
+#quote-document {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1);
+    padding: 2rem;
+    position: relative;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ----- SISTEMA DE TEMAS (3 estilos) ----- */
+/* Tema 1: Corporativo (azul) - logo izquierda, info derecha */
+#quote-document[data-theme="1"] {
+    --color-primary: #2563eb;
+    --bg-light: #eff6ff;
+    --border-color: #bfdbfe;
+}
+#quote-document[data-theme="1"] .doc-header { flex-direction: row; }
+#quote-document[data-theme="1"] .header-info { align-items: flex-end; }
+#quote-document[data-theme="1"] .info-row { justify-content: flex-end; }
+
+/* Tema 2: Ecológico (verde) - logo derecha, info izquierda */
+#quote-document[data-theme="2"] {
+    --color-primary: #16a34a;
+    --bg-light: #f0fdf4;
+    --border-color: #bbf7d0;
+}
+#quote-document[data-theme="2"] .doc-header { flex-direction: row-reverse; }
+#quote-document[data-theme="2"] .header-info { align-items: flex-start; }
+#quote-document[data-theme="2"] .info-row { justify-content: flex-start; }
+
+/* Tema 3: Minimalista (oscuro) - encabezado centrado */
+#quote-document[data-theme="3"] {
+    --color-primary: #334155;
+    --bg-light: #f8fafc;
+    --border-color: #cbd5e1;
+}
+#quote-document[data-theme="3"] .doc-header {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 1rem;
+}
+#quote-document[data-theme="3"] .header-info { align-items: center; width: 100%; flex-direction: column; }
+#quote-document[data-theme="3"] .info-row { justify-content: center; }
+#quote-document[data-theme="3"] .doc-title { text-align: center; width: 100%; margin-bottom: .5rem; }
+#quote-document[data-theme="3"] .logo-box { width: 100%; display: flex; justify-content: center; }
+
+/* Clases utilitarias del tema */
+.theme-text { color: var(--color-primary); }
+.theme-bg-light { background-color: var(--bg-light); }
+.theme-border { border-color: var(--border-color); }
+
+/* ---------- Encabezado ---------- */
+.doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 1rem;
+}
+.logo-box { width: 50%; max-width: 50%; }
+.logo-frame {
+    width: 12rem;
+    height: 5rem;
+    border: 2px dashed #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    background: #f8fafc;
+    overflow: hidden;
+    position: relative;
+    font-size: 10px;
+    font-weight: 500;
+}
+.logo-frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #fff;
+}
+#quote-document[data-theme="3"] .logo-frame { border: none; background: transparent; }
+
+.header-info { width: 50%; max-width: 50%; display: flex; flex-direction: column; }
+.doc-title {
+    font-size: 1.5rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 0 0 .5rem;
+    color: var(--color-primary);
+}
+.info-rows { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+.info-row { display: flex; gap: .5rem; align-items: center; line-height: 1.2; width: 100%; }
+.info-label { font-weight: 700; font-size: 11px; color: #64748b; width: 3.5rem; flex: none; }
+.info-value { font-size: 13px; font-weight: 700; color: #1e293b; }
+.info-value-plain { font-size: 12px; color: #334155; }
+
+/* Campo de texto en línea claramente editable (validez, entrega, …) */
+.inline-edit {
+    border: none;
+    border-bottom: 1px dashed #94a3b8;
+    background: transparent;
+    outline: none;
+    color: #334155;
+    font-family: inherit;
+    font-weight: 600;
+    padding: 0 2px 1px;
+    transition: border-color .15s, background .15s;
+}
+.inline-edit:hover { border-bottom-color: #2563eb; background: rgba(37, 99, 235, .05); }
+.inline-edit:focus { border-bottom: 1px solid #2563eb; background: rgba(37, 99, 235, .07); outline: none; }
+.invoice-chip {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-top: 4px;
+}
+
+/* ---------- Sección cliente / proveedor y emisor ---------- */
+.party-grid { display: flex; gap: 1rem; margin-bottom: 1.25rem; }
+.party-box {
+    width: 50%;
+    padding: .75rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-light);
+}
+.party-plain { width: 50%; padding: .75rem; }
+.party-title {
+    font-size: 10px;
+    font-weight: 900;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 0 0 4px;
+}
+.party-name { font-size: 14px; font-weight: 700; color: #1e293b; line-height: 1.3; margin: 0 0 2px; }
+.party-small { font-size: 11px; color: #475569; line-height: 1.35; margin: 0; white-space: pre-line; }
+.party-input, .party-textarea {
+    width: 100%;
+    font-size: 11px;
+    color: #475569;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid transparent;
+    outline: none;
+    padding: 0;
+    margin: 0 0 2px;
+    line-height: 1.35;
+    font-family: inherit;
+}
+.party-textarea { resize: none; display: block; }
+
+/* ---------- Tabla de ítems ---------- */
+.items-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: left;
+}
+.items-table thead th {
+    background: var(--bg-light);
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: #475569;
+    padding: 6px 8px;
+}
+.items-table thead th:not(:last-child),
+.items-table tbody td:not(:last-child) { border-right: 1px solid #e2e8f0; }
+.items-table tbody td {
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #334155;
+    vertical-align: top;
+    border-bottom: 1px solid #f8fafc;
+}
+#items-body tr:nth-child(even) { background-color: #fafafa; }
+.items-table .cell-c { text-align: center; }
+.items-table .cell-r { text-align: right; }
+
+.table-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 2px;
+    outline: none;
+    font-size: 12px;
+    line-height: 1.2;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: #1e293b;
+}
+.table-input:hover { border-bottom-color: var(--border-color); }
+.row-del {
+    border: none;
+    background: none;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 2px;
+    line-height: 1;
+    font-family: inherit;
+}
+.row-del:hover { color: #ef4444; }
+.row-desc { resize: none; overflow: hidden; display: block; font-weight: 500; word-break: break-word; }
+.row-subtotal { font-weight: 700; color: #1e293b; display: block; text-align: right; }
+.static-sub { font-weight: 700; color: #1e293b; display: block; text-align: right; }
+
+/* ---------- Totales, condiciones, tipo de cambio ---------- */
+.totals-section {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f5f9;
+}
+.notes-box { width: 60%; }
+.notes-title {
+    font-size: 10px;
+    font-weight: 900;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 0 0 4px;
+}
+.notes-area {
+    width: 100%;
+    font-size: 11px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 4px;
+    padding: 8px;
+    resize: none;
+    outline: none;
+    line-height: 1.4;
+    font-family: inherit;
+}
+.notes-static {
+    font-size: 11px;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    border-radius: 4px;
+    padding: 8px;
+    line-height: 1.4;
+    white-space: pre-line;
+    min-height: 48px;
+}
+.totals-box {
+    width: 40%;
+    background: var(--bg-light);
+    padding: .75rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+}
+.tot-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid rgb(226 232 240 / .6);
+    font-size: 12px;
+}
+.tot-left { display: flex; align-items: center; gap: 4px; }
+.tot-label { color: #475569; font-weight: 600; font-size: 12px; }
+.tot-cur { color: #94a3b8; font-size: 10px; }
+.tot-val { font-weight: 700; color: #1e293b; font-size: 12px; }
+.tax-input {
+    width: 2.2rem;
+    text-align: center;
+    font-size: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 0;
+    outline: none;
+    font-family: inherit;
+}
+.total-row { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 8px; margin-top: 4px; }
+.total-label { font-size: 14px; font-weight: 900; color: #1e293b; }
+.total-right { display: flex; align-items: baseline; gap: 4px; }
+.currency-select {
+    font-size: 9px;
+    background: transparent;
+    color: #64748b;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 2px;
+    font-family: inherit;
+}
+.total-val { font-size: 18px; font-weight: 900; color: var(--color-primary); line-height: 1; }
+.total-val-static { font-size: 12px; font-weight: 700; color: #1e293b; }
+
+.tc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    margin-top: 8px;
+    border-top: 1px solid rgb(226 232 240 / .6);
+}
+.tc-left { display: flex; align-items: center; gap: 4px; }
+.tc-label { font-size: 10px; font-weight: 700; color: #64748b; }
+.tc-input {
+    width: 3rem;
+    text-align: center;
+    font-size: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 0;
+    background: #fff;
+    outline: none;
+    font-family: inherit;
+}
+.tc-select {
+    font-size: 10px;
+    background: transparent;
+    color: #64748b;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: inherit;
+}
+.tc-right { display: flex; align-items: baseline; gap: 4px; }
+.tc-ref { font-size: 9px; font-weight: 700; color: #94a3b8; }
+.tc-val { font-size: 13px; font-weight: 700; color: #475569; line-height: 1; }
+
+/* ---------- Firmas ---------- */
+.sign-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin: 3.5rem 2rem 1rem;
+}
+.sign-col { width: 40%; text-align: center; }
+.sign-line { border-bottom: 2px solid #1e293b; height: 2.5rem; margin-bottom: .5rem; }
+.sign-name { font-size: 12px; font-weight: 700; color: #1e293b; }
+.sign-sub { font-size: 10px; color: #64748b; }
+
+/* ---------- Pie de documento ---------- */
+.doc-footer {
+    margin-top: 2rem;
+    padding-top: .75rem;
+    text-align: center;
+    border-top: 1px solid #e2e8f0;
+    font-size: 10px;
+    font-weight: 500;
+    color: #94a3b8;
+    width: 100%;
+}
+
+/* ---------- Paginación PDF / impresión ---------- */
+tr, .page-break-avoid { page-break-inside: avoid; break-inside: avoid; }
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    .no-print, .sidebar, .sb-mobile-btn, .sb-backdrop { display: none !important; }
+    body { padding-left: 0 !important; }
+    #quote-document { width: 100% !important; min-height: auto; box-shadow: none !important; margin: 0 !important; }
+    @page { margin: 15mm 10mm; }
+}

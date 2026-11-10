@@ -1,0 +1,127 @@
+/// Prisma Schema for CRM Lite
+/// Database: MySQL / MariaDB (compatible con cPanel hosting)
+/// Prisma 5.22.0 - Using field name conventions
+
+generator client {
+  provider = "mysql"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// --- USUARIO ---
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quotas         Quotation[]
+  purchaseOrders PurchaseOrder[]
+}
+
+// --- CLIENTE ---
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  taxId     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  quotas         Quotation[]
+  purchaseOrders PurchaseOrder[]
+}
+
+// --- COTIZACIÓN ---
+model Quotation {
+  id        String   @id @default(cuid())
+  number    String   @unique
+  title     String
+  subtotal  Decimal  @default(0)
+  taxRate   Decimal  @default(18)
+  taxAmount Decimal  @default(0)
+  total     Decimal
+  status    String
+  validity  String
+  clientId  String
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client          Client          @relation(fields: [clientId], references: [id])
+  items           QuotationItem[]
+  purchaseOrder   PurchaseOrder?  @relation(fields: [purchaseOrderId], references: [id])
+  User            User?           @relation(fields: [userId], references: [id])
+  userId          String?
+  purchaseOrderId String?
+}
+
+// --- ÍTEM DE COTIZACIÓN ---
+model QuotationItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  description String
+  quantity    Int       @default(1)
+  unitPrice   Decimal
+  subtotal    Decimal
+  Quotation   Quotation @relation(fields: [quotationId], references: [id])
+}
+
+// --- ORDEN DE COMPRA ---
+model PurchaseOrder {
+  id        String   @id @default(cuid())
+  number    String   @unique
+  title     String
+  subtotal  Decimal  @default(0)
+  taxRate   Decimal  @default(18)
+  taxAmount Decimal  @default(0)
+  total     Decimal
+  status    String
+  clientId  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  client    Client              @relation(fields: [clientId], references: [id])
+  invoice   Invoice?            @relation(fields: [invoiceId], references: [id])
+  items     PurchaseOrderItem[]
+  User      User?               @relation(fields: [userId], references: [id])
+  userId    String?
+  Quotation Quotation[]
+  invoiceId String?
+}
+
+// --- ÍTEM DE ORDEN DE COMPRA ---
+model PurchaseOrderItem {
+  id              String        @id @default(cuid())
+  purchaseOrderId String
+  description     String
+  quantity        Int           @default(1)
+  unitPrice       Decimal
+  subtotal        Decimal
+  PurchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+}
+
+// --- FACTURA ---
+model Invoice {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  quotaTotal Decimal
+  taxAmount  Decimal
+  total      Decimal
+  status     String
+  pdfUrl     String?
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  purchaseOrderId String
+  PurchaseOrder   PurchaseOrder[]
+}
