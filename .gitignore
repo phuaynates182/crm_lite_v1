@@ -1,9 +1,30 @@
 # Archivos generados por Docker / no subir al repositorio
-php-crm/public/uploads/
+php-crm/public/uploads/*
+!php-crm/public/uploads/.htaccess
+!php-crm/public/uploads/logos/
+!php-crm/public/uploads/facturas/
+!php-crm/public/uploads/proveedores/
+!php-crm/public/uploads/logos/.gitkeep
+!php-crm/public/uploads/facturas/.gitkeep
+!php-crm/public/uploads/proveedores/.gitkeep
 vendor/
 node_modules/
 .env
 *.log
+
+# Paquete de despliegue generado (contiene los mismos archivos del repo)
+crm_lite_cpanel.zip
+crm_lite_db.sql
+fix-*.zip
+reparacion-*.zip
+archivo_deploy.md
+
+# Scripts de empaquetado y diagnóstico temporales (no subir al repo)
+empaquetar-cpanel.ps1
+diagnostico-*.php
+
+# Archivo ZIP antiguo dentro de public
+php-crm/public/Archivo.zip
 
 # IDE / editor
 .idea/

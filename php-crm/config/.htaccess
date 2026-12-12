@@ -1,0 +1,4 @@
+# Bloquea el acceso web a la carpeta de configuración (credenciales de BD).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

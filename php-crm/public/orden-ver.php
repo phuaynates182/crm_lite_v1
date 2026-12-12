@@ -3,7 +3,7 @@
  * Vista imprimible de la Orden de Compra (formato A4, portado de orden_de_compra.html).
  * Incluye sección de firmas, tipo de cambio de referencia y adjunto del proveedor.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('ordenes');
 $pdo = db();
@@ -202,7 +202,6 @@ $company = trim(($set['tax_id'] ? 'RUC: ' . $set['tax_id'] . "\n" : '') . $set['
   </section>
 
   <footer class="doc-footer page-break-avoid">
-    <p>&nbsp;</p>
   </footer>
 </div>
 

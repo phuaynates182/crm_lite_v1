@@ -4,7 +4,7 @@
  * Mismo formato A4, 3 temas, tabla de ítems, totales con IGV, moneda S//-€.
  * Permite elegir un cliente existente o crear uno nuevo en línea.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('cotizaciones');
 $pdo = db();
@@ -17,6 +17,7 @@ $doc = [
     'issue_date' => date('Y-m-d'),
     'validity'   => '15 días',
     'currency'   => 'S/',
+    'exchange_rate' => 3.80,
     'tax_rate'   => '18',
     'theme'      => 1,
     'notes'      => '',
@@ -34,6 +35,7 @@ if ($id > 0) {
             'issue_date' => $row['issue_date'],
             'validity'   => (string)$row['validity'],
             'currency'   => $row['currency'],
+            'exchange_rate' => (float)($row['exchange_rate'] ?? 3.80),
             'tax_rate'   => $row['tax_rate'],
             'theme'      => (int)$row['theme'],
             'notes'      => (string)$row['notes'],
@@ -70,12 +72,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save'
 
     $clean = [];
     $subtotal = 0.0;
+    $exchangeRate = (float)($_POST['exchange_rate'] ?? 3.80);
+    $quoteCurrency = (string)($_POST['currency'] ?? $doc['currency'] ?? 'S/');
     foreach (($_POST['items'] ?? []) as $i => $it) {
         $desc = trim($it['description'] ?? '');
         if ($desc === '') continue;
         $qty   = max(0, (float)($it['quantity'] ?? 0));
         $price = max(0, (float)($it['unit_price'] ?? 0));
-        $sub   = round($qty * $price, 2);
+        // Precio en la moneda del documento ($ o S/) -> se convierte a S/ con el tipo de cambio
+        $priceS = (($quoteCurrency === '$') && $exchangeRate > 0) ? round($price * $exchangeRate, 2) : $price;
+        $sub   = round($qty * $priceS, 2);
         $subtotal += $sub;
         $clean[] = [(int)$i, $qty, $desc, $price, $sub];
     }
@@ -92,13 +98,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save'
         $pdo->beginTransaction();
         if ($id > 0) {
             // al editar se conserva el número correlativo original
-            $pdo->prepare("UPDATE quotations SET client_id=?, issue_date=?, validity=?, currency=?, tax_rate=?, subtotal=?, tax_amount=?, total=?, theme=?, notes=? WHERE id=?")
-                ->execute([$clientId, $_POST['issue_date'] ?: date('Y-m-d'), trim($_POST['validity'] ?? ''), $_POST['currency'] ?? 'S/', $taxRate, $subtotal, $tax, $total, (int)($_POST['theme'] ?? 1), trim($_POST['notes'] ?? ''), $id]);
+            $pdo->prepare("UPDATE quotations SET client_id=?, issue_date=?, validity=?, currency=?, exchange_rate=?, tax_rate=?, subtotal=?, tax_amount=?, total=?, theme=?, notes=? WHERE id=?")
+                ->execute([$clientId, $_POST['issue_date'] ?: date('Y-m-d'), trim($_POST['validity'] ?? ''), $_POST['currency'] ?? 'S/', $exchangeRate, $taxRate, $subtotal, $tax, $total, (int)($_POST['theme'] ?? 1), trim($_POST['notes'] ?? ''), $id]);
         } else {
             // Nº correlativo automático según el id asignado: COT-001, COT-002, …
             $tmp = 'TMP-' . bin2hex(random_bytes(8));
-            $pdo->prepare("INSERT INTO quotations (number, client_id, issue_date, validity, currency, tax_rate, subtotal, tax_amount, total, theme, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
-                ->execute([$tmp, $clientId, $_POST['issue_date'] ?: date('Y-m-d'), trim($_POST['validity'] ?? ''), $_POST['currency'] ?? 'S/', $taxRate, $subtotal, $tax, $total, (int)($_POST['theme'] ?? 1), trim($_POST['notes'] ?? ''), current_user()['id']]);
+            $pdo->prepare("INSERT INTO quotations (number, client_id, issue_date, validity, currency, exchange_rate, tax_rate, subtotal, tax_amount, total, theme, notes, created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+                ->execute([$tmp, $clientId, $_POST['issue_date'] ?: date('Y-m-d'), trim($_POST['validity'] ?? ''), $_POST['currency'] ?? 'S/', $exchangeRate, $taxRate, $subtotal, $tax, $total, (int)($_POST['theme'] ?? 1), trim($_POST['notes'] ?? ''), current_user()['id']]);
             $id = (int)$pdo->lastInsertId();
             $pdo->prepare("UPDATE quotations SET number = ? WHERE id = ?")
                 ->execute(['COT-' . str_pad((string)$id, 3, '0', STR_PAD_LEFT), $id]);
@@ -262,7 +268,7 @@ $cur = $doc['currency'];
       <input type="hidden" id="row-start" value="<?= count($items) ?>">
       <div class="no-print center" style="margin-top:8px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">
         <?php if ($catalog): ?>
-        <select class="form-select" style="width:auto;font-size:12.5px" data-role="catalog-picker" onchange="addFromCatalog(this)">
+        <select class="form-select" style="max-width:300px;width:100%;font-size:12.5px" data-role="catalog-picker" onchange="addFromCatalog(this)">
           <option value="">+ Agregar del catálogo…</option>
           <?php foreach ($catalog as $p): ?>
             <option value="<?= (int)$p['id'] ?>" data-name="<?= h($p['name']) ?>" data-price="<?= h($p['unit_price'] + 0) ?>"><?= h($p['code'] ? $p['code'] . ' · ' : '') . h($p['name']) ?> (S/ <?= number_format((float)$p['unit_price'], 2) ?>)</option>
@@ -343,6 +349,24 @@ $cur = $doc['currency'];
     <footer class="doc-footer page-break-avoid">
       <p>Gracias por su preferencia.</p>
     </footer>
+
+    <!-- Firmas -->
+    <section class="sign-section page-break-avoid">
+      <div class="sign-col">
+        <?php if ($set['signature']): ?>
+          <img src="uploads/<?= h($set['signature']) ?>" alt="Firma" style="max-width:120px;height:auto;margin-bottom:.5rem">
+        <?php else: ?>
+          <div class="sign-line"></div>
+        <?php endif; ?>
+        <div class="sign-name">Nombre / Firma Autorizada</div>
+        <div class="sign-sub">Cargo / Departamento</div>
+      </div>
+      <div class="sign-col">
+        <div class="sign-line"></div>
+        <div class="sign-name">Cliente</div>
+        <div class="sign-sub">Fecha</div>
+      </div>
+    </section>
   </div>
 </form>
 

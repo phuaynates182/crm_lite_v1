@@ -2,6 +2,13 @@
 
 Sistema CRM/ERP-lite en **PHP + MySQL + CSS local (sin dependencias externas ni CDN)** que integra dos formatos de documento A4 y módulos completos de clientes, proveedores, productos/servicios, cotizaciones, órdenes de compra, contabilidad, usuarios con roles y configuración de empresa.
 
+## Versión 2 (en implementación / planificada)
+
+- ✅ **Fase 1:** Vendedores solo ven sus cotizaciones (listado + KPIs del panel)
+- ✅ **Fase 2:** Cotizaciones con moneda S/ ↔ $ y conversión automática por tipo de cambio; costos/precio en USD con `exchange_rate` editable
+- ✅ **Fase 3:** Cálculo automático de **ganancia neta** en compras/ventas + **export/import CSV** de clientes, proveedores y productos
+- ⬜ **Fase 6:** Rediseño a diseño "Blur Azulado"
+
 ## Estado actual
 
 - ✅ Docker: MySQL 8.0 + PHP 8.2 (Apache), DocumentRoot `/var/www/crm/public`
@@ -69,7 +76,13 @@ Los archivos subidos (facturas, logos, cotizaciones de proveedores) persisten en
 
 ## Despliegue en hosting compartido (cPanel / Hosting tradicional)
 
-Ver `DEPLOY_HOSTING.md`.
+Genera el paquete con:
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\empaquetar-cpanel.ps1
+```
+
+Eso crea `crm_lite_cpanel.zip` (súbelo y extráelo en `public_html/crm/`) y `crm_lite_db.sql` (impórtalo en phpMyAdmin). Instrucciones detalladas en `DEPLOY_HOSTING.md` y `archivo_deploy.md`.
 
 ## Estructura del proyecto
 

@@ -3,7 +3,7 @@
  * Endpoint AJAX: crea un Producto/Servicio en el catálogo desde los editores
  * de cotización u orden de compra, y devuelve sus datos en JSON.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 
 header('Content-Type: application/json; charset=utf-8');
@@ -25,6 +25,7 @@ $type  = ($_POST['type'] ?? 'Producto') === 'Servicio' ? 'Servicio' : 'Producto'
 $unit  = trim($_POST['unit'] ?? '') ?: 'UNIDAD';
 $price = max(0, (float)($_POST['unit_price'] ?? 0));
 $cost  = max(0, (float)($_POST['cost'] ?? 0));
+$exchangeRate = (float)($_POST['exchange_rate'] ?? 3.80);
 $code  = trim($_POST['code'] ?? '');
 
 if ($name === '') {
@@ -34,8 +35,8 @@ if ($name === '') {
 }
 
 try {
-    db()->prepare("INSERT INTO products (code, name, type, unit, cost, unit_price, active) VALUES (?,?,?,?,?,?,1)")
-        ->execute([$code, $name, $type, $unit, $cost, $price]);
+    db()->prepare("INSERT INTO products (code, name, type, unit, cost, unit_price, exchange_rate, active) VALUES (?,?,?,?,?,?,?,1)")
+        ->execute([$code, $name, $type, $unit, $cost, $price, $exchangeRate]);
     echo json_encode([
         'id'         => (int)db()->lastInsertId(),
         'code'       => $code,
@@ -44,6 +45,7 @@ try {
         'unit'       => $unit,
         'cost'       => $cost,
         'unit_price' => $price,
+        'exchange_rate' => $exchangeRate,
     ]);
 } catch (PDOException $e) {
     http_response_code(500);

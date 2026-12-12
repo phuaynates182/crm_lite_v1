@@ -11,7 +11,7 @@ body.doc-page { background: #f1f5f9; }
     margin: 0 auto;
     background: #fff;
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1);
-    padding: 2rem;
+    padding: 12mm 8mm;
     position: relative;
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
@@ -390,7 +390,68 @@ tr, .page-break-avoid { page-break-inside: avoid; break-inside: avoid; }
         print-color-adjust: exact !important;
     }
     .no-print, .sidebar, .sb-mobile-btn, .sb-backdrop { display: none !important; }
-    body { padding-left: 0 !important; }
-    #quote-document { width: 100% !important; min-height: auto; box-shadow: none !important; margin: 0 !important; }
-    @page { margin: 15mm 10mm; }
+    body {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        height: 100% !important;
+    }
+    html { height: 100% !important; }
+    #quote-document {
+        width: 100% !important;
+        min-height: auto !important;
+        max-height: none !important;
+        height: auto !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 3mm 2mm !important;
+        background: #fff !important;
+        page-break-after: avoid;
+        page-break-inside: avoid;
+    }
+    @page {
+        margin: 0;
+        size: A4 portrait;
+    }
+    /* Reducción agresiva para que TODO quepa en una sola página A4 */
+    .doc-header { margin-bottom: 4px !important; padding-bottom: 2px !important; border-bottom-width: 1px !important; }
+    .doc-title { font-size: 13px !important; margin: 0 0 2px !important; line-height: 1.1 !important; }
+    .logo-frame { width: 7rem !important; height: 3rem !important; font-size: 7px !important; }
+    .logo-frame img { width: 100% !important; height: 100% !important; }
+    .info-label { font-size: 8px !important; width: 2rem !important; }
+    .info-value, .info-value-plain { font-size: 10px !important; line-height: 1.1 !important; }
+    .party-grid { margin-bottom: 4px !important; gap: 3px !important; }
+    .party-box, .party-plain { padding: 3px !important; }
+    .party-title { font-size: 7px !important; margin: 0 0 1px !important; }
+    .party-name { font-size: 10px !important; margin: 0 0 1px !important; line-height: 1.1 !important; }
+    .party-small { font-size: 8px !important; margin: 0 !important; line-height: 1.1 !important; }
+    .items-wrap { margin-bottom: 4px !important; }
+    .items-table thead th { font-size: 7px !important; padding: 2px 3px !important; }
+    .items-table tbody td { font-size: 9px !important; padding: 1px 3px !important; line-height: 1.1 !important; }
+    .row-desc { font-size: 9px !important; }
+    .totals-section { margin-top: 4px !important; padding-top: 3px !important; }
+    .notes-box { width: 50% !important; }
+    .notes-title { font-size: 7px !important; margin: 0 0 1px !important; }
+    .notes-area, .notes-static { font-size: 8px !important; padding: 3px !important; min-height: auto !important; line-height: 1.1 !important; }
+    .totals-box { width: 50% !important; padding: 3px !important; }
+    .tot-row { padding: 1px 0 !important; font-size: 8px !important; }
+    .total-row { padding-top: 3px !important; margin-top: 2px !important; }
+    .total-label { font-size: 10px !important; }
+    .total-val { font-size: 13px !important; }
+    .tc-row { padding-top: 3px !important; margin-top: 3px !important; font-size: 7px !important; }
+    .tc-label, .tc-ref { font-size: 7px !important; }
+    .tc-input, .tc-select { font-size: 7px !important; width: 2rem !important; }
+    .tc-val { font-size: 9px !important; }
+    .sign-section { margin: 6px 0 2px !important; page-break-inside: avoid; }
+    .sign-line { height: 1.2rem !important; margin-bottom: 1px !important; border-bottom-width: 1px !important; }
+    .sign-name { font-size: 8px !important; }
+    .sign-sub { font-size: 7px !important; }
+    .doc-footer { margin-top: 2px !important; font-size: 7px !important; padding-top: 1px !important; page-break-inside: avoid; }
+    .doc-footer p { margin: 0 !important; }
+    .currency-display { font-size: 8px !important; }
+    #items-body tr { page-break-inside: avoid; }
+    /* No forzar página nueva en ningún elemento */
+    .sign-section { page-break-inside: avoid !important; }
+    .doc-footer { page-break-inside: avoid !important; }
+    .totals-section { page-break-inside: avoid !important; }
 }

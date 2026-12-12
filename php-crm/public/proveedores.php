@@ -2,7 +2,7 @@
 /**
  * Módulo de Proveedores: alta, edición, listado y eliminación
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('proveedores');
 $pdo = db();
@@ -118,6 +118,17 @@ $suppliers = $pdo->query("SELECT * FROM suppliers ORDER BY name")->fetchAll();
         </div>
       </form>
     </div>
+  </div>
+
+  <div class="toolbar mb-4" style="justify-content:flex-end">
+    <a class="btn btn-outline" href="crm-tools.php?action=export&type=suppliers">Exportar CSV</a>
+    <form class="inline-form" method="POST" action="crm-tools.php" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center">
+      <input type="hidden" name="action" value="import">
+      <input type="hidden" name="type" value="suppliers">
+      <label class="form-label" style="margin:0">Importar CSV</label>
+      <input type="file" name="file" accept=".csv" style="width:auto">
+      <button class="btn btn-outline" type="submit">Importar</button>
+    </form>
   </div>
 
   <div class="card">

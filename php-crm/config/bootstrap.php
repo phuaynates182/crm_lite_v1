@@ -94,6 +94,7 @@ function settings(): array {
             'email'        => '',
             'website'      => '',
             'logo'         => '',
+            'signature'    => '',
         ];
     }
     return $s;
@@ -106,7 +107,18 @@ function money(float $n, string $cur = 'S/'): string {
 }
 
 /**
- * Guarda un archivo subido en public/uploads/<subdir>/ y devuelve la ruta relativa
+ * Directorio raíz de archivos subidos.
+ * - Docker:  php-crm/public/uploads  (el docroot está en public/)
+ * - cPanel:  uploads/                (los archivos públicos están en la raíz de la app)
+ */
+function uploads_root(): string {
+    $appRoot = dirname(__DIR__);
+    $base = is_dir($appRoot . '/public') ? $appRoot . '/public' : $appRoot;
+    return $base . '/uploads';
+}
+
+/**
+ * Guarda un archivo subido en uploads/<subdir>/ y devuelve la ruta relativa
  * (p.ej. "facturas/20261110-121345-a1b2c3d4.pdf") o null si no hay archivo válido.
  */
 function save_upload(string $field, string $subdir, array $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'webp']): ?string {
@@ -118,7 +130,7 @@ function save_upload(string $field, string $subdir, array $allowed = ['pdf', 'jp
         return null;
     }
     $name = date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $ext;
-    $dir  = dirname(__DIR__) . '/public/uploads/' . $subdir;
+    $dir  = uploads_root() . '/' . $subdir;
     if (!is_dir($dir)) {
         @mkdir($dir, 0775, true);
     }
@@ -130,7 +142,7 @@ function save_upload(string $field, string $subdir, array $allowed = ['pdf', 'jp
 
 function delete_upload(?string $rel): void {
     if (!$rel) return;
-    $p = dirname(__DIR__) . '/public/uploads/' . $rel;
+    $p = uploads_root() . '/' . $rel;
     if (is_file($p)) {
         @unlink($p);
     }

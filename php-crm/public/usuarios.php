@@ -3,7 +3,7 @@
  * Módulo de Usuarios (solo admin): alta/edición con roles y activación.
  * Roles: admin (todo), ventas, compras, contable, consulta.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('usuarios');
 $pdo = db();

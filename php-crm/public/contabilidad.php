@@ -10,7 +10,7 @@
  *  - Renta 3ra categoría = 1.5% de la base imponible de ventas.
  *  - Total a pagar = IGV por pagar + Renta por pagar + otros (Ret. dividendos F.617, ITAN F.648).
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('contabilidad');
 $pdo = db();
@@ -126,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'save_
 /* ---------- Datos: comprobantes ---------- */
 $flt     = $_GET['flt'] ?? '';
 $fltEst  = $_GET['estado'] ?? '';
-$sql = "SELECT ae.*, q.number doc_quote, po.number doc_order
+$sql = "SELECT ae.*, q.number doc_quote, po.number doc_order, ROUND(ae.total - ae.base_amount, 2) AS ganancia_neta
         FROM accounting_entries ae
         LEFT JOIN quotations q ON ae.quotation_id = q.id
         LEFT JOIN purchase_orders po ON ae.purchase_order_id = po.id";
@@ -330,7 +330,7 @@ $pre = [
     </div>
     <div class="card-body p0 table-wrap">
       <table class="data">
-        <thead><tr><th>Tipo</th><th>Nº</th><th>Fecha</th><th>Razón social</th><th class="num">Base</th><th class="num">IGV</th><th class="num">Total</th><th>Estado</th><th>Factura</th><th class="actions"></th></tr></thead>
+        <thead><tr><th>Tipo</th><th>Nº</th><th>Fecha</th><th>Razón social</th><th class="num">Base</th><th class="num">IGV</th><th class="num">Total</th><th class="num">Ganancia neta</th><th>Estado</th><th>Factura</th><th class="actions"></th></tr></thead>
         <tbody>
         <?php if (!$entries): ?>
           <tr class="empty-row"><td colspan="10">No hay comprobantes registrados</td></tr>
@@ -348,6 +348,7 @@ $pre = [
             <td class="num"><?= number_format((float)$e['base_amount'], 2) ?></td>
             <td class="num"><?= number_format((float)$e['tax_amount'], 2) ?></td>
             <td class="num"><strong><?= number_format((float)$e['total'], 2) ?></strong></td>
+            <td class="num"><?= number_format((float)($e['ganancia_neta'] ?? 0), 2) ?></td>
             <td><?= $e['status'] === 'Confirmado' ? '<span class="badge badge-green">Confirmado</span>' : '<span class="badge badge-amber">Borrador</span>' ?></td>
             <td><?php if ($e['file']): ?><a class="file-name" href="uploads/<?= h($e['file']) ?>" target="_blank">ver factura</a><?php endif; ?></td>
             <td class="actions">

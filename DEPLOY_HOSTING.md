@@ -2,6 +2,8 @@
 
 Esta guía explica cómo subir CRM Lite a un hosting tradicional con **PHP 8.2+**, **MySQL/MariaDB** y **cPanel** (o similar), sin usar Docker.
 
+> **Atajo listo para subir:** ejecuta `powershell -ExecutionPolicy Bypass -File .\empaquetar-cpanel.ps1`. Se generan `crm_lite_cpanel.zip` (contenido para `public_html/crm/`) y `crm_lite_db.sql` (para phpMyAdmin).
+
 ---
 
 ## 1. Requisitos del servidor
@@ -19,7 +21,9 @@ Esta guía explica cómo subir CRM Lite a un hosting tradicional con **PHP 8.2+*
 
 ## 2. Preparar los archivos
 
-Desde tu computadora, sube **solo el contenido de la carpeta `php-crm/`** (no subas `docker-php/`, ni los volúmenes de Docker, ni `uploads/` si ya existen en el servidor).
+Desde tu computadora, sube el **contenido de la carpeta `php-crm/public/`** a la raíz de tu dominio o subcarpeta (ej. `public_html/crm/`) y la carpeta **`php-crm/config/` como hermana** de esos archivos (ej. `public_html/crm/config/`). No subas `docker-php/`, ni los volúmenes de Docker, ni `uploads/` si ya existen en el servidor.
+
+> El ZIP `crm_lite_cpanel.zip` ya contiene la estructura correcta: archivos públicos en la raíz y `config/` junto a ellos.
 
 Estructura que debe quedar en el servidor:
 
@@ -58,36 +62,22 @@ public_html/                # o la carpeta raíz de tu dominio
     └── proveedores/
 ```
 
-> **Importante:** en cPanel, el DocumentRoot de tu dominio suele ser `public_html/`. Sube el contenido de `php-crm/public/` dentro de `public_html/` (o la carpeta raíz que te indique tu proveedor).
+> **Importante:** en cPanel, el DocumentRoot de tu dominio suele ser `public_html/`. Sube el contenido de `php-crm/public/` dentro de `public_html/` (o la carpeta raíz que te indique tu proveedor) y coloca `config/` junto a esos archivos. No es necesario apuntar el DocumentRoot a una subcarpeta `public/`.
 
 ---
 
 ## 3. Configurar la conexión a la base de datos
 
-Edita el archivo `config/db.php` con las credenciales que te proporciona tu hosting (cPanel → Bases de datos MySQL):
+Edita el archivo `config/db.php` con las credenciales que te proporciona tu hosting (cPanel → Bases de datos MySQL). Solo cambia los valores por defecto:
 
 ```php
-<?php
-$host     = 'localhost';        // o el host que te dé tu proveedor
-$dbname   = 'tu_base_de_datos'; // nombre de la BD que creaste en cPanel
-$username = 'tu_usuario_bd';    // usuario de la BD
-$password = 'tu_password_bd';   // contraseña de la BD
-$charset  = 'utf8mb4';
-
-$dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
-
-try {
-    $pdo = new PDO($dsn, $username, $password, [
-        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES   => false,
-    ]);
-} catch (PDOException $e) {
-    die('Error de conexión a la base de datos: ' . $e->getMessage());
-}
+define('DB_HOST', getenv('DATABASE_HOST') ?: 'localhost');
+define('DB_NAME', getenv('DATABASE_NAME') ?: 'tu_base_de_datos');
+define('DB_USER', getenv('DATABASE_USER') ?: 'tu_usuario_bd');
+define('DB_PASS', getenv('DATABASE_PASSWORD') ?: 'tu_password_bd');
 ```
 
-Si tu archivo `db.php` ya usa variables de entorno (`getenv` o `$_ENV`), cámbialo por los valores directos arriba.
+En hosting compartido `DB_HOST` suele ser `localhost`. En Docker las variables de entorno `DATABASE_*` tienen prioridad, así que el mismo archivo sirve para ambos.
 
 ---
 
@@ -97,11 +87,11 @@ Si tu archivo `db.php` ya usa variables de entorno (`getenv` o `$_ENV`), cámbia
 2. Crea una base de datos nueva (ej: `crm_lite`).
 3. Crea un usuario de MySQL y asígnalo a la base de datos con **todos los privilegios**.
 4. Entra a **phpMyAdmin** (desde cPanel).
-5. Selecciona tu base de datos nueva y pega el contenido del archivo `docker-php/init-db/init.sql` en la pestaña **SQL**, luego dale a **Continuar**.
+5. Selecciona tu base de datos nueva y pega el contenido del archivo `docker-php/init-db/init-hosting.sql` (o de `crm_lite_db.sql`, que es una copia lista) en la pestaña **SQL**, luego dale a **Continuar**.
 
 Esto creará todas las tablas (usuarios, clientes, proveedores, productos, cotizaciones, órdenes, contabilidad, etc.) y los **usuarios de ejemplo** con sus contraseñas.
 
-> Nota: el archivo `init.sql` ya incluye los 5 usuarios de demo y 4 productos de ejemplo, así que podrás probar el sistema inmediatamente.
+> Nota: el archivo `init-hosting.sql` ya incluye los 5 usuarios de demo y 4 productos de ejemplo, así que podrás probar el sistema inmediatamente.
 
 ---
 
@@ -159,7 +149,7 @@ Te redirigirá al login. Usa los usuarios de ejemplo creados en el `init.sql`:
 | No se pueden subir archivos | Verifica que `uploads/` tenga permisos `777` y que `upload_max_filesize` sea al menos `10M`. |
 | Los PDF no se generan | Confirma que `assets/js/html2pdf.bundle.min.js` se subió completo y que no bloqueas scripts en el navegador. |
 | "No tienes permiso para acceder" | Tu rol de usuario no incluye ese módulo. Inicia sesión como admin y revisa **Usuarios**. |
-| La base de datos ya existe y no quieres reiniciar | No vuelvas a importar el `init.sql` (daría error de tablas duplicadas). Solo edita `config/db.php`. |
+| La base de datos ya existe y no quieres reiniciar | No vuelvas a importar el `init-hosting.sql` (daría error de tablas duplicadas). Solo edita `config/db.php`. |
 
 ---
 

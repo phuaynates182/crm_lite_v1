@@ -3,7 +3,7 @@
  * Módulo de Cotizaciones: listado, cambio de estado y facturación.
  * Estados: Borrador → Enviado → Facturado (requiere nº de factura + archivo).
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('cotizaciones');
 $pdo = db();
@@ -76,11 +76,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+/* Alcance por vendedor (Versión 2): no-admin solo ve sus cotizaciones */
+$me     = current_user();
+$scope = ($me && ($me['role'] ?? '') !== 'admin') ? (int)$me['id'] : 0;
+$qScope = $scope ? "AND created_by = $scope" : '';
+
 $quotes = $pdo->query("
     SELECT q.*, c.name client_name, ae.status entry_status
     FROM quotations q
     LEFT JOIN clients c ON q.client_id = c.id
     LEFT JOIN accounting_entries ae ON ae.quotation_id = q.id
+    $qScope
     ORDER BY q.created_at DESC, q.id DESC
 ")->fetchAll();
 ?>

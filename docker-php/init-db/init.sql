@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS settings (
     email VARCHAR(150) NOT NULL DEFAULT '',
     website VARCHAR(150) NOT NULL DEFAULT '',
     logo VARCHAR(255) NOT NULL DEFAULT '',
+    signature VARCHAR(255) NOT NULL DEFAULT '',
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS products (
     name VARCHAR(200) NOT NULL,
     type ENUM('Producto','Servicio') NOT NULL DEFAULT 'Producto',
     unit VARCHAR(20) NOT NULL DEFAULT 'UNIDAD',
+    exchange_rate DECIMAL(10,3) NOT NULL DEFAULT 3.80,
     cost DECIMAL(15,2) NOT NULL DEFAULT 0,          -- costo del producto SIN IGV
     unit_price DECIMAL(15,2) NOT NULL DEFAULT 0,    -- precio de venta SIN IGV
     active TINYINT(1) NOT NULL DEFAULT 1,
@@ -75,6 +77,7 @@ CREATE TABLE IF NOT EXISTS quotations (
     issue_date DATE NOT NULL DEFAULT (CURRENT_DATE),
     validity VARCHAR(50) NOT NULL DEFAULT '',
     currency VARCHAR(5) NOT NULL DEFAULT 'S/',
+    exchange_rate DECIMAL(10,3) NOT NULL DEFAULT 3.80,
     tax_rate DECIMAL(5,2) NOT NULL DEFAULT 18.00,
     subtotal DECIMAL(15,2) NOT NULL DEFAULT 0,
     tax_amount DECIMAL(15,2) NOT NULL DEFAULT 0,

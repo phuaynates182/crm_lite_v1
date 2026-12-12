@@ -229,10 +229,14 @@ function generatePDF() {
     });
 
     const originalWidth = element.style.width;
+    const originalHeight = element.style.height;
     const originalMargin = element.style.margin;
     element.style.width = '210mm';
     element.style.maxWidth = '210mm';
+    element.style.height = 'auto';
+    element.style.maxHeight = '297mm';
     element.style.margin = '0';
+    element.style.overflow = 'hidden';
     window.scrollTo(0, 0);
 
     const opt = {
@@ -241,7 +245,7 @@ function generatePDF() {
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] }
+        pagebreak: { mode: ['avoid-all'] }
     };
 
     const btn = document.getElementById('btn-pdf');
@@ -252,8 +256,11 @@ function generatePDF() {
 
     function restore() {
         element.style.width = originalWidth;
+        element.style.height = originalHeight;
+        element.style.maxHeight = '';
         element.style.maxWidth = '';
         element.style.margin = originalMargin;
+        element.style.overflow = '';
         replacements.forEach(item => {
             item.input.style.display = '';
             item.replacement.remove();

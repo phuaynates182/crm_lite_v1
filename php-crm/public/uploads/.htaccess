@@ -1,0 +1,6 @@
+# Carpeta de archivos subidos: nunca ejecutar scripts desde aquí.
+<IfModule mod_authz_core.c>
+    <FilesMatch "\.(php|phtml|php3|php4|php5|php7|phps|cgi|pl|py|sh)$">
+        Require all denied
+    </FilesMatch>
+</IfModule>

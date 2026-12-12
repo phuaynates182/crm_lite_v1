@@ -4,7 +4,7 @@
  * Formato A4, proveedor (o creación en línea), tabla de ítems, totales con IGV,
  * calculadora de tipo de cambio (T.C.), cotización del proveedor adjunta y firmas.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('ordenes');
 $pdo = db();
@@ -279,7 +279,7 @@ $cur = $doc['currency'];
       <input type="hidden" id="row-start" value="<?= count($items) ?>">
       <div class="no-print center" style="margin-top:8px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">
         <?php if ($catalog): ?>
-        <select class="form-select" style="width:auto;font-size:12.5px" data-role="catalog-picker" onchange="addFromCatalog(this)">
+        <select class="form-select" style="max-width:300px;width:100%;font-size:12.5px" data-role="catalog-picker" onchange="addFromCatalog(this)">
           <option value="">+ Agregar del catálogo…</option>
           <?php foreach ($catalog as $p): ?>
             <option value="<?= (int)$p['id'] ?>" data-name="<?= h($p['name']) ?>" data-price="<?= h($p['unit_price'] + 0) ?>"><?= h($p['code'] ? $p['code'] . ' · ' : '') . h($p['name']) ?> (S/ <?= number_format((float)$p['unit_price'], 2) ?>)</option>
@@ -389,7 +389,11 @@ $cur = $doc['currency'];
     <!-- Firmas -->
     <section class="sign-section page-break-avoid">
       <div class="sign-col">
-        <div class="sign-line"></div>
+        <?php if ($set['signature']): ?>
+          <img src="uploads/<?= h($set['signature']) ?>" alt="Firma" style="max-width:120px;height:auto;margin-bottom:.5rem">
+        <?php else: ?>
+          <div class="sign-line"></div>
+        <?php endif; ?>
         <div class="sign-name">Nombre / Firma Autorizada</div>
         <div class="sign-sub">Cargo / Departamento</div>
       </div>
@@ -401,7 +405,7 @@ $cur = $doc['currency'];
     </section>
 
     <footer class="doc-footer page-break-avoid">
-      <p>&nbsp;</p>
+      <p style="margin:0">&nbsp;</p>
     </footer>
   </div>
 </form>

@@ -1,0 +1,17 @@
+# CRM Lite - .htaccess mínimo y compatible con cPanel / LiteSpeed
+# No usa Options ni php_value: esas directivas causan error 500 en algunos hostings.
+
+DirectoryIndex index.php
+
+# --- Proteger la carpeta de configuración ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^config(/|$) - [F,L]
+</IfModule>
+
+# --- No servir archivos sensibles (SQL, ZIP, logs, etc.) ---
+<FilesMatch "\.(sql|zip|tar|gz|log|ini|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

@@ -3,7 +3,7 @@
  * Módulo de Órdenes de Compra: listado, estados y cotización del proveedor adjunta.
  * Estados: Borrador → Enviado → Atendido / Cancelado.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('ordenes');
 $pdo = db();

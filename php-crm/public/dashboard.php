@@ -2,17 +2,22 @@
 /**
  * Panel principal: resumen de cotizaciones, órdenes de compra, clientes y proveedores
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 $pdo = db();
 
+/* ---------- Alcance por vendedor (Versión 2) ---------- */
+$me     = current_user();
+$scope = ($me && ($me['role'] ?? '') !== 'admin') ? (int)$me['id'] : 0;
+$qs     = $scope ? 'AND created_by = ' . $scope : '';
+
 $stats = $pdo->query("
     SELECT
-        (SELECT COUNT(*) FROM quotations)                                        AS q_total,
-        (SELECT COUNT(*) FROM quotations WHERE status = 'Borrador')              AS q_borrador,
-        (SELECT COUNT(*) FROM quotations WHERE status = 'Enviado')               AS q_enviado,
-        (SELECT COUNT(*) FROM quotations WHERE status = 'Facturado')             AS q_facturado,
-        (SELECT COALESCE(SUM(total),0) FROM quotations WHERE status='Facturado') AS q_facturado_monto,
+        (SELECT COUNT(*) FROM quotations WHERE 1=1 $qs)                                        AS q_total,
+        (SELECT COUNT(*) FROM quotations WHERE status = 'Borrador' $qs)              AS q_borrador,
+        (SELECT COUNT(*) FROM quotations WHERE status = 'Enviado' $qs)               AS q_enviado,
+        (SELECT COUNT(*) FROM quotations WHERE status = 'Facturado' $qs)             AS q_facturado,
+        (SELECT COALESCE(SUM(total),0) FROM quotations WHERE status='Facturado' $qs) AS q_facturado_monto,
         (SELECT COUNT(*) FROM purchase_orders)                                   AS po_total,
         (SELECT COALESCE(SUM(total),0) FROM purchase_orders)                     AS po_monto,
         (SELECT COUNT(*) FROM clients)                                           AS cl_total,
@@ -20,7 +25,7 @@ $stats = $pdo->query("
 ")->fetch();
 
 /* Cotizaciones enviadas: cantidad y sumatoria */
-$qEnv = $pdo->query("SELECT COUNT(*) n, COALESCE(SUM(total),0) monto FROM quotations WHERE status = 'Enviado'")->fetch();
+$qEnv = $pdo->query("SELECT COUNT(*) n, COALESCE(SUM(total),0) monto FROM quotations WHERE status = 'Enviado' $qs")->fetch();
 
 /* Órdenes de compra facturadas: con su factura confirmada en Contabilidad */
 $poFac = $pdo->query("
@@ -32,6 +37,7 @@ $poFac = $pdo->query("
 $recentQ = $pdo->query("
     SELECT q.id, q.number, q.total, q.currency, q.status, q.created_at, c.name client_name
     FROM quotations q LEFT JOIN clients c ON q.client_id = c.id
+    WHERE 1=1 $qs
     ORDER BY q.created_at DESC, q.id DESC LIMIT 6
 ")->fetchAll();
 

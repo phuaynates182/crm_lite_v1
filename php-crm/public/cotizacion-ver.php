@@ -3,7 +3,7 @@
  * Vista imprimible de la Cotización (formato A4, portado de COTIZADOR_FORMATO.html).
  * Todos los datos se muestran como texto estático, listos para PDF/impresión.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('cotizaciones');
 $pdo = db();

@@ -3,7 +3,7 @@
  * Configuración de la empresa: datos principales, contacto y logo.
  * Estos datos aparecen en el encabezado de cotizaciones y órdenes de compra.
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 require_login();
 require_perm('configuracion');
 $pdo = db();
@@ -19,7 +19,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             delete_upload($logo ?: null);
             $logo = $newLogo;
         }
-        $pdo->prepare("UPDATE settings SET company_name=?, tax_id=?, address=?, phone=?, email=?, website=?, logo=? WHERE id=1")
+        $signature = $_POST['current_signature'] ?? '';
+        $newSignature = save_upload('signature', 'logos', ['jpg', 'jpeg', 'png', 'webp']);
+        if ($newSignature !== null) {
+            delete_upload($signature ?: null);
+            $signature = $newSignature;
+        }
+        $pdo->prepare("UPDATE settings SET company_name=?, tax_id=?, address=?, phone=?, email=?, website=?, logo=?, signature=? WHERE id=1")
             ->execute([
                 $companyName,
                 trim($_POST['tax_id'] ?? ''),
@@ -28,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 trim($_POST['email'] ?? ''),
                 trim($_POST['website'] ?? ''),
                 $logo,
+                $signature,
             ]);
         flash_set('ok', 'Configuración guardada correctamente.');
     }
@@ -100,7 +107,25 @@ $s = settings();
               <?php endif; ?>
             </div>
           </div>
+          <div class="col-6">
+            <label class="form-label">Firma (aparece en cotización y orden de compra)</label>
+            <input type="file" name="signature" class="form-input" accept="image/*">
+            <div class="form-hint">Formato recomendado: PNG con fondo transparente. Máx. recomendado 500&nbsp;KB.</div>
+          </div>
+          <div class="col-6">
+            <label class="form-label">Firma actual</label>
+            <div class="logo-frame" style="position:relative">
+              <?php if ($s['signature']): ?>
+                <img src="uploads/<?= h($s['signature']) ?>" alt="Firma">
+              <?php else: ?>
+                <span>Sin firma</span>
+              <?php endif; ?>
+            </div>
+          </div>
         </div>
+
+        <input type="hidden" name="current_logo" value="<?= h($s['logo']) ?>">
+        <input type="hidden" name="current_signature" value="<?= h($s['signature']) ?>">
 
         <div class="toolbar mt-3" style="justify-content:flex-end">
           <button type="submit" class="btn btn-primary">Guardar configuración</button>

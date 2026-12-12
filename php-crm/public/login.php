@@ -2,7 +2,7 @@
 /**
  * Login del CRM - estilos 100% locales (sin CDN)
  */
-require __DIR__ . '/../config/bootstrap.php';
+require (is_file(__DIR__ . '/config/bootstrap.php') ? __DIR__ . '/config/bootstrap.php' : dirname(__DIR__) . '/config/bootstrap.php');
 
 if (current_user()) {
     header('Location: dashboard.php');
